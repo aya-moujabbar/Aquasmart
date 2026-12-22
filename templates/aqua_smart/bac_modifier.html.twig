@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier Bac - AquaSmart{% endblock %}
+
+{% block body %}
+<h3 class="fw-bold text-success mb-4">Modifier le bac : {{ bac.identifiant }}</h3>
+
+<div class="card shadow-sm card-bio">
+    <div class="card-body">
+        <form method="post" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Identifiant</label>
+                <input type="text" name="identifiant" value="{{ bac.identifiant }}" class="form-control" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Variété de plante</label>
+                <input type="text" name="variete_plante" value="{{ bac.varietePlante }}" class="form-control" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Stade de croissance</label>
+                <select name="stade_croissance" class="form-select">
+                    <option value="Germination" {{ bac.stadeCroissance == 'Germination' ? 'selected' : '' }}>Germination</option>
+                    <option value="Croissance végétative" {{ bac.stadeCroissance == 'Croissance végétative' ? 'selected' : '' }}>Croissance végétative</option>
+                    <option value="Floraison" {{ bac.stadeCroissance == 'Floraison' ? 'selected' : '' }}>Floraison</option>
+                    <option value="Prêt à récolter" {{ bac.stadeCroissance == 'Prêt à récolter' ? 'selected' : '' }}>Prêt à récolter</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Date de semis</label>
+                <input type="date" name="date_semis" value="{{ bac.dateSemis|date('Y-m-d') }}" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Bassin relié</label>
+                <select name="bassin_id" class="form-select">
+                    {% for bassin in bassins %}
+                        <option value="{{ bassin.id }}" {{ bac.bassin.id == bassin.id ? 'selected' : '' }}>{{ bassin.nom }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-success">Enregistrer</button>
+                <a href="{{ path('app_bacs') }}" class="btn btn-secondary">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

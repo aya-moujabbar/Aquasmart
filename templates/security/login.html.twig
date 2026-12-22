@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion - AquaSmart{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-5">
+        <div class="card shadow card-aqua">
+            <div class="card-header bg-white fw-bold text-primary text-center">
+                <i class="bi bi-shield-lock"></i> Connexion AquaSmart
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% if error %}
+                        <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="inputEmail" class="form-label">Adresse Email</label>
+                        <input type="email" value="{{ last_username }}" name="email" id="inputEmail" class="form-control" required autofocus>
+                    </div>
+                    <div class="mb-3">
+                        <label for="inputPassword" class="form-label">Mot de passe</label>
+                        <input type="password" name="password" id="inputPassword" class="form-control" required>
+                    </div>
+
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                    <button class="btn btn-primary w-100" type="submit">Se connecter</button>
+                </form>
+
+                <hr>
+                <div class="small text-muted">
+                    <strong>Comptes de démonstration :</strong><br>
+                    • Gestionnaire (Admin) : <code>admin@aquasmart.com</code> / <code>admin123</code><br>
+                    • Technicien : <code>tech@aquasmart.com</code> / <code>tech123</code><br>
+                    <a href="{{ path('app_init_comptes') }}" class="btn btn-sm btn-outline-success mt-2">Initialiser les comptes en 1 clic</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

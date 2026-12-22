@@ -1,0 +1,159 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de Bord - AquaSmart{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-primary mb-0"><i class="bi bi-droplet-fill"></i> Pilotage Aquaponique AquaSmart</h2>
+        <p class="text-muted mb-0">Surveillance en temps réel de l'équilibre Poissons / Plantes</p>
+    </div>
+</div>
+
+<!-- Cartes de synthèse Bio-Tech -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm card-aqua">
+            <div class="card-body">
+                <h6 class="text-muted">Bassins actifs</h6>
+                <h3 class="fw-bold text-primary">{{ totalBassins }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm card-bio">
+            <div class="card-body">
+                <h6 class="text-muted">Bacs de culture</h6>
+                <h3 class="fw-bold text-success">{{ totalBacs }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-top border-4 border-danger">
+            <div class="card-body">
+                <h6 class="text-muted">Alertes Toxicité</h6>
+                <h3 class="fw-bold text-danger">{{ nbAlertes }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-top border-4 border-warning">
+            <div class="card-body">
+                <h6 class="text-muted">Tâches à faire</h6>
+                <h3 class="fw-bold text-warning">{{ tachesEnAttente }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Barre de Recherche par Plante & Filtrage par Alerte Sanitaire -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" action="{{ path('app_dashboard') }}" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label fw-semibold">Rechercher par variété de plante</label>
+                <input type="text" name="plante" value="{{ recherchePlante }}" class="form-control" placeholder="Ex: Salades, Basilic, Tomates...">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Filtrer par état sanitaire</label>
+                <select name="alerte" class="form-select">
+                    <option value="" {{ filtreAlerte == '' ? 'selected' : '' }}>Tous les bassins</option>
+                    <option value="1" {{ filtreAlerte == '1' ? 'selected' : '' }}>Uniquement en Alerte Toxicité</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search"></i> Filtrer</button>
+                <a href="{{ path('app_dashboard') }}" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- État des Bassins et Badges de Statut -->
+<div class="card shadow-sm card-aqua mb-4">
+    <div class="card-header bg-white fw-bold text-primary">
+        <i class="bi bi-water"></i> État Sanitaire des Bassins (Faune Aquatique)
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Bassin</th>
+                    <th>Espèce</th>
+                    <th>Effectif / Poids moy.</th>
+                    <th>Dernier relevé (pH / NO3 / NO2 / T°)</th>
+                    <th>Statut Sanitaire</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in etatsBassins %}
+                    <tr>
+                        <td class="fw-bold">{{ item.bassin.nom }}</td>
+                        <td>{{ item.bassin.especePoisson }}</td>
+                        <td>{{ item.bassin.nombre }} poissons ({{ item.bassin.poidsMoyen }} g)</td>
+                        <td>
+                            {% if item.dernierReleve %}
+                                pH <strong>{{ item.dernierReleve.ph }}</strong> |
+                                NO3: <strong>{{ item.dernierReleve.nitratesMgL }}</strong> mg/L |
+                                NO2: <strong>{{ item.dernierReleve.nitritesMgL }}</strong> mg/L |
+                                <strong>{{ item.dernierReleve.temperature }} °C</strong>
+                            {% else %}
+                                <span class="text-muted">Aucun relevé</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.enAlerte %}
+                                <span class="badge bg-danger"><i class="bi bi-exclamation-triangle-fill"></i> Alerte Toxicité</span>
+                                <small class="d-block text-danger mt-1">{{ item.raisonAlerte }}</small>
+                            {% else %}
+                                <span class="badge bg-success"><i class="bi bi-check-circle-fill"></i> Équilibré</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">
+                            Aucun bassin trouvé. Clique sur <strong>Bassins (Poissons)</strong> dans le menu pour en ajouter un !
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+<!-- Liste des Bacs de Culture (résultat de la recherche par plante) -->
+<div class="card shadow-sm card-bio">
+    <div class="card-header bg-white fw-bold text-success">
+        <i class="bi bi-flower1"></i> Bacs de Culture (Flore Végétale)
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Identifiant</th>
+                    <th>Variété de plante</th>
+                    <th>Stade de croissance</th>
+                    <th>Date de semis</th>
+                    <th>Bassin alimentant</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for bac in bacs %}
+                    <tr>
+                        <td class="fw-bold">{{ bac.identifiant }}</td>
+                        <td><span class="badge bg-success">{{ bac.varietePlante }}</span></td>
+                        <td>{{ bac.stadeCroissance }}</td>
+                        <td>{{ bac.dateSemis|date('d/m/Y') }}</td>
+                        <td>{{ bac.bassin.nom }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-3">Aucun bac de culture trouvé pour cette recherche.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

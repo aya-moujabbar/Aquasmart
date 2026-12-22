@@ -1,0 +1,86 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Journal des Tâches - AquaSmart{% endblock %}
+
+{% block body %}
+<h3 class="fw-bold text-success mb-4"><i class="bi bi-list-check"></i> Journal des Tâches & Maintenance</h3>
+
+<div class="card shadow-sm card-bio mb-4">
+    <div class="card-header bg-white fw-bold">Planifier une intervention</div>
+    <div class="card-body">
+        <form action="{{ path('app_tache_ajout') }}" method="post" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Type de tâche</label>
+                <select name="titre" class="form-select" required>
+                    <option value="Nourrissage des poissons">Nourrissage des poissons</option>
+                    <option value="Nettoyage des filtres">Nettoyage des filtres</option>
+                    <option value="Contrôle pompe & oxygénation">Contrôle pompe & oxygénation</option>
+                    <option value="Récolte / Taille des plantes">Récolte / Taille des plantes</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Bassin concerné</label>
+                <select name="bassin_id" class="form-select" required>
+                    {% for bassin in bassins %}
+                        <option value="{{ bassin.id }}">{{ bassin.nom }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Date et heure prévues</label>
+                <input type="datetime-local" name="date_prevue" class="form-control" required>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Consignes / Détails</label>
+                <input type="text" name="description" class="form-control" placeholder="Ex: 150g granulés">
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-success"><i class="bi bi-calendar-plus"></i> Planifier la tâche</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white fw-bold">Planning des interventions</div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Tâche</th>
+                    <th>Bassin</th>
+                    <th>Description</th>
+                    <th>Date prévue</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tache in taches %}
+                    <tr>
+                        <td class="fw-bold">{{ tache.titre }}</td>
+                        <td>{{ tache.bassin.nom }}</td>
+                        <td>{{ tache.description }}</td>
+                        <td>{{ tache.datePrevue|date('d/m/Y H:i') }}</td>
+                        <td>
+                            {% if tache.statut == 'Terminée' %}
+                                <span class="badge bg-success">Terminée</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">À faire</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if tache.statut != 'Terminée' %}
+                                <a href="{{ path('app_tache_terminer', {id: tache.id}) }}" class="btn btn-sm btn-success">Marquer faite</a>
+                            {% endif %}
+                            <a href="{{ path('app_tache_supprimer', {id: tache.id}) }}" class="btn btn-sm btn-danger" onclick="return confirm('Supprimer cette tâche ?')">Supprimer</a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6" class="text-center text-muted py-3">Aucune tâche planifiée.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
